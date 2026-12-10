@@ -1,0 +1,229 @@
+from datetime import datetime
+import calculator
+import importer
+import inventory
+import storage
+
+SCIEZKA_CONFIG = "data/config.json"
+SCIEZKA_ZYWICE = "data/resins.json"
+SCIEZKA_WYCENY = "data/quotes.json"
+
+DOMYSLNY_CONFIG = {
+    "cena_kwh": 1.15,
+    "moc_zestawu_w": 160,
+    "koszt_obrobki": 15.0,
+    "koszt_poziom_malowania_1": 25.0,
+    "koszt_poziom_malowania_2": 50.0,
+    "koszt_poziom_malowania_3": 90.0,
+    "abonament_ai": 100.0,
+    "szacowana_liczba_wydrukow": 15,
+    "narzut_eksploatacja": 5.0,
+    "marza_procent": 30.0
+}
+
+def pobierz_liczbe(komunikat, typ=float, min_wartosc=0, domyslna=None):
+    """
+
+    Pobiera liczbę z konsoli z obsługą błędów ValueError oraz wartością domyślną
+
+    """
+    while True:
+        wejscie = input(komunikat).strip().replace(",", ".")
+        if wejscie == "" and domyslna is not None:
+            return domyslna
+        try:
+            wartosc = typ(wejscie)
+            if wartosc < min_wartosc:
+                print(f"Wartość nie może być mniejsza niż {min_wartosc}.")
+                continue
+            return wartosc
+        except ValueError:
+            print("Błąd: podaj poprawną wartość liczbową.")
+
+def pobierz_tak_nie(komunikat):
+    """
+
+    Zwraca True dla 't'/'tak' lub False dla 'n'/'nie'
+    
+    """
+    while True:
+        odpowiedz = input(komunikat).strip().lower()
+        if odpowiedz in ("t", "tak"):
+            return True
+        if odpowiedz in ("n", "nie"):
+            return False
+        print("Wpisz 't' (tak) lub 'n' (nie).")
+
+def zarzadzaj_magazynem(zywic):
+    """
+    Obsługuje dodawanie i zużywanie żwyic w magazynie. Zwraca zaktualizowaną listę żywic.
+    
+    """
+    while True:
+        print("\nMagazyn żywic:")
+        if not zywic:
+            print("Brak żywic w magazynie.")
+        else:
+            print(inventory.Podaj_dostępne_zywice(zywic))
+        print("\nOpcje:\n1. Dodaj nową żywicę\n 2. Zużyj żywicę\n 3.zaktualizuj stan żywicy \n 4.Powrót do menu głównego")
+        wybor = pobierz_liczbe("Wybierz opcję: ", int, 1)
+        if wybor == 1:
+            nazwa = input("Podaj nazwę nowej żywicy: ")
+            pojemnosc_ml = pobierz_liczbe("Podaj pojemność butelki w ml: ", float, 1)
+            cena_butelki = pobierz_liczbe("Podaj cenę butelki w PLN: ", float, 0)
+            inventory.dodaj_zywice(zywic, nazwa, pojemnosc_ml, cena_butelki)
+            storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+            print(f"Dodano żywicę '{nazwa}' do magazynu.")
+            continue
+        elif wybor == 2:
+            if not zywic:
+                print("Brak żywic do zużycia.")
+                continue
+            index = pobierz_liczbe("Podaj numer żywicy do zużycia: ", int, 1) - 1
+            ilosc_ml = pobierz_liczbe("Podaj ilość ml do zużycia: ", float, 0)
+            sukces, komunikat = inventory.zuzyj_zywice(zywic, index, ilosc_ml)
+            print(komunikat)
+            if sukces:
+                storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+                print("Zaktualizowano magazyn żywic.")
+                continue
+        elif wybor == 3:
+            if not zywic:
+                print("Brak żywic do aktualizacji.")
+                continue
+            print("\nAktualny stan żywic:")
+            print(inventory.Podaj_dostępne_zywice(zywic))
+            index = pobierz_liczbe("Podaj numer żywicy do aktualizacji: ", int, 1) - 1
+            if index < 0 or index >= len(zywic):
+                print("Nieprawidłowy numer żywicy.")
+                continue
+            nowy_stan_ml = pobierz_liczbe("Podaj nowy stan żywicy w ml: ", float, 0)
+            zywica = zywic[index]
+            if nowy_stan_ml > zywica['pojemnosc_butelki_ml']:
+                print(f"Nowy stan nie może przekraczać pojemności butelki ({zywica['pojemnosc_butelki_ml']} ml).")
+                continue
+            zywica['aktualny_stan_ml'] = round(nowy_stan_ml, 2)
+            storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+            print(f"Zaktualizowano stan żywicy '{zywica['nazwa']}' do {nowy_stan_ml} ml.")
+        elif wybor == 4:
+            break
+        else:
+            print("Nieprawidłowa opcja. Wybierz ponownie.")
+    print("\nPowrót do menu głównego.")
+    wyswietl_menu()
+    
+
+def wyswietl_menu():
+    print("\nMenu:\n1. zarządzaj magazynem\n 2. Wycena projektu\n3. Generuj statystyki\n4. Zapisz dane\n5. Wczytaj dane\n6. Eksportuj ofertę do pliku tekstowego\n7. Wyjście")
+
+def obsluz_nowa_wycene(zywic, wyceny, config):
+    """
+
+    Obsługuje proces tworzenia nowej wyceny projektu.
+    
+    """
+    if not zywic: print("Brak żywic..."); return
+    print(inventory.Podaj_dostępne_zywice(zywic))
+    pobierz_index_zywicy = pobierz_liczbe("Podaj numer żywicy, której chcesz użyć do wyceny: ", int, 1) - 1
+    if pobierz_index_zywicy < 0 or pobierz_index_zywicy >= len(zywic):
+        print("Nieprawidłowy numer żywicy. Anulowano wycenę.")
+        return
+    wybrana_zywica = zywic[pobierz_index_zywicy]
+    pobierz_plik = pobierz_tak_nie("Czy chcesz wczytać parametry z pliku .pm7m? (tak/nie)")
+    if pobierz_plik:
+        sciezka_pliku = input("Podaj ścieżkę do pliku .pm7m: ")
+        dane_pliku, blad = importer.wczytaj_parametry_pm7m(sciezka_pliku)
+        if dane_pliku:
+            ilosc_ml = dane_pliku['ilosc_ml']
+            pobierz_czas_h = dane_pliku['czas_druku_h']
+            nazwa_projektu = dane_pliku['nazwa_projektu']
+        if blad:
+            print(f"Błąd podczas wczytywania parametrów: {blad}, kontynuujemy ręczne wprowadzanie danych.")
+            ilosc_ml = pobierz_liczbe("Podaj ilość ml żywicy użytej do wydruku: ", float, 0)
+            pobierz_czas_h = pobierz_liczbe("Podaj czas druku w godzinach: ", float, 0)
+            nazwa_projektu = input("Podaj nazwę projektu: ")
+
+    czy_malowany = pobierz_tak_nie("Czy model ma być malowany? (tak/nie): ")
+    if czy_malowany:
+        poziom_malowania = pobierz_liczbe("Jak bardzo detailowo chcesz pomalować model (1-3)? ", int, 1)
+    else:
+        poziom_malowania = 0
+    marza_procent = pobierz_liczbe("Podaj marże w procentach (domyślnie pobrana z config.json): ", float, 0, domyslna=config['marza_procent'])
+    koszt_zywicy = calculator.Oblicz_koszt_zywicy(ilosc_ml, wybrana_zywica['cena_butelki'], wybrana_zywica['pojemnosc_butelki_ml'])
+    koszt_pradu = calculator.Oblicz_koszt_pradu(pobierz_czas_h, config['moc_zestawu_w'], config['cena_kwh'])    
+    koszt_robocizny = calculator.Oblicz_robocizne(czy_malowany, poziom_malowania, config['koszt_obrobki'], ilosc_ml, config)
+    narzut_ai = calculator.Oblicz_narzut_ai(config)
+    wynik_koncowa = calculator.generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, config['narzut_eksploatacja'], marza_procent, config)
+    print(f"\nWycena projektu '{nazwa_projektu}':")
+    print(f"Koszt żywicy: {koszt_zywicy:.2f} zł")
+    print(f"Koszt prądu: {koszt_pradu:.2f} zł")
+    print(f"Koszt robocizny: {koszt_robocizny:.2f} zł")
+    print(f"Narzut AI: {narzut_ai:.2f} zł") 
+    print(f"Koszt eksploatacji: {config['narzut_eksploatacja']:.2f} zł")
+    print(f"Koszt własny: {wynik_koncowa['koszt_wlasny']:.2f} zł")
+    print(f"Marża: {marza_procent:.2f}%")
+    print(f"Cena dla klienta: {wynik_koncowa['cena_dla_klienta']:.2f} zł")
+    print(f"Potencjalny zysk: {wynik_koncowa['zysk']:.2f} zł")
+    if pobierz_tak_nie("\nCzy zapisać tę wycenę w historii (quotes.json)? (t/n): "):
+        rekord_wyceny = {
+            "data": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "nazwa_projektu": nazwa_projektu,
+            "zywica": wybrana_zywica['nazwa'],
+            "ilosc_ml": ilosc_ml,
+            "koszt_zywicy": round(koszt_zywicy, 2),
+            "koszt_pradu": round(koszt_pradu, 2),
+            "koszt_robocizny": round(koszt_robocizny, 2),
+            "narzut_ai": round(narzut_ai, 2),
+            "koszt_eksploatacja": config['narzut_eksploatacja'],
+            "marza_procent": marza_procent,
+            "koszt_wlasny": wynik_koncowa['koszt_wlasny'],
+            "cena_dla_klienta": wynik_koncowa['cena_dla_klienta'],
+            "zysk": wynik_koncowa['zysk']
+        }
+        wyceny.append(rekord_wyceny)
+        if storage.zapisz_dane(SCIEZKA_WYCENY, wyceny):
+            print("Zapisano wycenę do pliku quotes.json.")
+
+    if pobierz_tak_nie("Czy odjąć zużytą żywicę ze stanu magazynowego? (t/n): "):
+        sukces, komunikat = inventory.zuzyj_zywice(zywic, pobierz_index_zywicy, ilosc_ml)
+        print(komunikat)
+        if sukces:
+            storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+    
+    
+
+def edytuj_config(config):
+    print("Edytuj konfigurację:")
+    for klucz, wartosc in config.items():
+        nowa_wartosc = input(f"{klucz} (obecnie: {wartosc}): ")
+        if nowa_wartosc:
+            try:
+                config[klucz] = float(nowa_wartosc)
+            except ValueError:
+                print(f"Nieprawidłowa wartość dla {klucz}. Pozostawiono poprzednią wartość: {wartosc}.")
+
+def main():
+    config = storage.wczytaj_dane(SCIEZKA_CONFIG, DOMYSLNY_CONFIG.copy())
+    zywic = storage.wczytaj_dane(SCIEZKA_ZYWICE, [])
+    wyceny = storage.wczytaj_dane(SCIEZKA_WYCENY, [])
+
+    # Jeśli config.json jeszcze nie istniał, tworzymy go od razu przy starcie
+    storage.zapisz_dane(SCIEZKA_CONFIG, config)
+    
+    while True:
+        wyswietl_menu()
+        wybor = pobierz_liczbe("Wybierz opcję: ", int, 1)
+        if wybor == 1:
+            zarzadzaj_magazynem(zywic)
+        elif wybor == 2:
+            obsluz_nowa_wycene(zywic, wyceny, config)
+        elif wybor == 3:
+            print(inventory.generuj_statystyki_wycen(wyceny))
+        elif wybor == 7:
+            print("Zakończono działanie programu.")
+            break
+       
+
+
+if __name__ == "__main__":
+    main()

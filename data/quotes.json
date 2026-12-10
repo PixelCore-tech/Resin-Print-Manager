@@ -1,0 +1,17 @@
+[
+    {
+        "data": "2026-12-10 20:07",
+        "nazwa_projektu": "01_rycerz",
+        "zywica": "Abs-Like pro 2 grey",
+        "ilosc_ml": 12.12,
+        "koszt_zywicy": 0.93,
+        "koszt_pradu": 0.39,
+        "koszt_robocizny": 105.0,
+        "narzut_ai": 6.67,
+        "koszt_eksploatacja": 5.0,
+        "marza_procent": 30.0,
+        "koszt_wlasny": 117.99,
+        "cena_dla_klienta": 153.38,
+        "zysk": 35.4
+    }
+]
