@@ -145,7 +145,11 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
 
     czy_malowany = pobierz_tak_nie("Czy model ma być malowany? (tak/nie): ")
     if czy_malowany:
-        poziom_malowania = pobierz_liczbe("Jak bardzo detailowo chcesz pomalować model (1-3)? ", int, 1)
+        while True:
+            poziom_malowania = pobierz_liczbe("Jak bardzo detalicznie chcesz pomalować model (1-3)? ", int, 1)
+            if poziom_malowania in [1, 2, 3]:
+                break
+            print("Nieprawidłowy poziom malowania. Wybierz 1, 2 lub 3.")
     else:
         poziom_malowania = 0
     marza_procent = pobierz_liczbe("Podaj marże w procentach (domyślnie pobrana z config.json): ", float, 0, domyslna=config['marza_procent'])
@@ -219,9 +223,44 @@ def main():
             obsluz_nowa_wycene(zywic, wyceny, config)
         elif wybor == 3:
             print(inventory.generuj_statystyki_wycen(wyceny))
+        elif wybor == 4:
+            storage.zapisz_dane(SCIEZKA_CONFIG, config)
+            storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+            storage.zapisz_dane(SCIEZKA_WYCENY, wyceny)
+            print("Zapisano wszystkie dane.")
+        elif wybor == 5:
+            config = storage.wczytaj_dane(SCIEZKA_CONFIG, DOMYSLNY_CONFIG.copy())
+            zywic = storage.wczytaj_dane(SCIEZKA_ZYWICE, [])
+            wyceny = storage.wczytaj_dane(SCIEZKA_WYCENY, [])
+            print("Wczytano wszystkie dane.")
+        elif wybor == 6:
+            if not wyceny:
+                print("Brak wycen do eksportu.")
+                continue
+
+            print("\nDostępne wyceny do eksportu:")
+            for i, w in enumerate(wyceny, start=1):
+                print(f"{i}. {w.get('nazwa_projektu', 'Brak nazwy')} ({w.get('cena_dla_klienta', 0):.2f} zł)")
+
+            index = pobierz_liczbe("Wybierz numer wyceny do eksportu: ", int, 1) - 1
+            if index < 0 or index >= len(wyceny):
+                print("Nieprawidłowy numer wyceny.")
+                continue
+
+            wybrana_wycena = wyceny[index]
+            nazwa_pliku = input("Podaj nazwę pliku do eksportu (np. oferta.txt): ").strip()
+            if not nazwa_pliku.endswith(".txt"):
+                nazwa_pliku += ".txt"
+
+            if storage.eksportuj_oferte_txt(wybrana_wycena, f"oferty/{nazwa_pliku}"):
+                print(f"Wyeksportowano ofertę do pliku oferty/{nazwa_pliku}.")
+            else:
+                print("Wystąpił błąd podczas eksportu oferty.")
         elif wybor == 7:
             print("Zakończono działanie programu.")
             break
+        else:
+            print("Nieprawidłowa opcja. Wybierz ponownie.")
        
 
 
