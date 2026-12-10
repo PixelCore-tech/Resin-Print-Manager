@@ -16,8 +16,8 @@ DOMYSLNY_CONFIG = {
     "koszt_poziom_malowania_2": 50.0,
     "koszt_poziom_malowania_3": 90.0,
     "abonament_ai": 100.0,
-    "szacowana_liczba_wydrukow": 15,
-    "narzut_eksploatacja": 5.0,
+    "szacowana_liczba_wydrukow": 5,
+    "narzut_eksploatacja": 15.0,
     "marza_procent": 30.0
 }
 
@@ -143,12 +143,17 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
     Obsługuje proces tworzenia nowej wyceny projektu.
     
     """
+    print("\nTworzenie nowej wyceny projektu:")
+    print("-"*30)
     if not zywic: print("Brak żywic..."); return
     print(inventory.Podaj_dostępne_zywice(zywic))
-    pobierz_index_zywicy = pobierz_liczbe("Podaj numer żywicy, której chcesz użyć do wyceny: ", int, 1) - 1
-    if pobierz_index_zywicy < 0 or pobierz_index_zywicy >= len(zywic):
-        print("Nieprawidłowy numer żywicy. Anulowano wycenę.")
-        return
+    print("-"*30)
+    while True:
+        pobierz_index_zywicy = pobierz_liczbe("Podaj numer żywicy, której chcesz użyć do wyceny: ", int, 1) - 1
+        if pobierz_index_zywicy < 0 or pobierz_index_zywicy >= len(zywic):
+            print("Nieprawidłowy numer żywicy. Spróbuj ponownie.")
+            continue
+        break
     wybrana_zywica = zywic[pobierz_index_zywicy]
     pobierz_plik = pobierz_tak_nie("Czy chcesz wczytać parametry z pliku .pm7m? (tak/nie)")
     if pobierz_plik:
@@ -163,7 +168,10 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
             ilosc_ml = pobierz_liczbe("Podaj ilość ml żywicy użytej do wydruku: ", float, 0)
             pobierz_czas_h = pobierz_liczbe("Podaj czas druku w godzinach: ", float, 0)
             nazwa_projektu = input("Podaj nazwę projektu: ")
-
+    else:
+        ilosc_ml = pobierz_liczbe("Podaj ilość ml żywicy użytej do wydruku: ", float, 0)
+        pobierz_czas_h = pobierz_liczbe("Podaj czas druku w godzinach: ", float, 0)
+        nazwa_projektu = input("Podaj nazwę projektu: ")
     czy_malowany = pobierz_tak_nie("Czy model ma być malowany? (tak/nie): ")
     if czy_malowany:
         while True:
@@ -214,7 +222,7 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
         print(komunikat)
         if sukces:
             storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
-    
+    print("\nPowrót do menu głównego.")
     
 
 def edytuj_config(config):

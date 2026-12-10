@@ -8,10 +8,25 @@
         "koszt_pradu": 0.39,
         "koszt_robocizny": 105.0,
         "narzut_ai": 6.67,
-        "koszt_eksploatacja": 5.0,
+        "koszt_eksploatacja": 15.0,
         "marza_procent": 30.0,
         "koszt_wlasny": 117.99,
         "cena_dla_klienta": 153.38,
         "zysk": 35.4
+    },
+    {
+        "data": "2026-12-10 22:18",
+        "nazwa_projektu": "01_ferrari",
+        "zywica": "Abs-Like pro 2 grey",
+        "ilosc_ml": 166.1,
+        "koszt_zywicy": 12.73,
+        "koszt_pradu": 0.78,
+        "koszt_robocizny": 60.0,
+        "narzut_ai": 20.0,
+        "koszt_eksploatacja": 5.0,
+        "marza_procent": 30.0,
+        "koszt_wlasny": 98.52,
+        "cena_dla_klienta": 128.07,
+        "zysk": 29.56
     }
 ]
