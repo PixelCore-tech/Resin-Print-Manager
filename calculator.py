@@ -60,10 +60,10 @@ def generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, 
     :return: dict, zawierający koszt własny, cenę dla klienta i zysk
     """
 
-    koszt_wlasny = koszt_zywicy + koszt_pradu + koszt_robocizny + narzut_ai + koszt_eksploatacji
+    koszt_wlasny = koszt_zywicy + koszt_pradu + narzut_ai + koszt_eksploatacji
     if marza_procent is None:
         marza_procent = config['marza_procent']
-    cena_dla_klienta = koszt_wlasny * (1 + marza_procent / 100)
+    cena_dla_klienta = (koszt_wlasny + koszt_robocizny) * (1 + marza_procent / 100)
     zysk = cena_dla_klienta - koszt_wlasny
 
     return {

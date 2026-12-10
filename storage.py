@@ -61,9 +61,9 @@ def eksportuj_oferte_txt(wycena, sciezka_wynikowa):
             plik.write(f"Narzut AI:           {wycena.get('narzut_ai', 0):.2f} PLN\n")
             plik.write(f"Koszty eksploatacji: {wycena.get('koszt_eksploatacja', 0):.2f} PLN\n")
             plik.write("----------------------\n")
-            plik.write(f"Koszt własny:       {wycena.get('koszt_wlasny', 0):.2f} PLN\n")
-            plik.write(f"Cena dla klienta:   {wycena.get('cena_dla_klienta', 0):.2f} PLN\n")
-            plik.write(f"Czysty zysk:        {wycena.get('zysk', 0):.2f} PLN\n")
+            plik.write(f"Koszty firmy:        {wycena.get('koszt_wlasny', 0):.2f} PLN\n")
+            plik.write(f"Cena dla klienta:    {wycena.get('cena_dla_klienta', 0):.2f} PLN\n")
+            plik.write(f"Czysty zysk:         {wycena.get('zysk', 0):.2f} PLN\n")
         return True
     except IOError:
         return False
