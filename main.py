@@ -56,7 +56,7 @@ def pobierz_tak_nie(komunikat):
 
 def zarzadzaj_magazynem(zywic):
     """
-    Obsługuje dodawanie i zużywanie żwyic w magazynie. Zwraca zaktualizowaną listę żywic.
+    Obsługuje dodawanie, aktualizowanie, usuwaniei zużywanie żwyic w magazynie. Zwraca zaktualizowaną listę żywic.
     
     """
     while True:
@@ -64,9 +64,12 @@ def zarzadzaj_magazynem(zywic):
         if not zywic:
             print("Brak żywic w magazynie.")
         else:
+            print("-"*30)
             print(inventory.Podaj_dostępne_zywice(zywic))
-        print("\nOpcje:\n1. Dodaj nową żywicę\n 2. Zużyj żywicę\n 3.zaktualizuj stan żywicy \n 4.Powrót do menu głównego")
+            print("-"*30)
+        print("\nOpcje:\n1. Dodaj nową żywicę\n2. Zużyj żywicę\n3. Zaktualizuj stan żywicy\n4. Usuń żywicę\n5. Powrót do menu głównego")
         wybor = pobierz_liczbe("Wybierz opcję: ", int, 1)
+
         if wybor == 1:
             nazwa = input("Podaj nazwę nowej żywicy: ")
             pojemnosc_ml = pobierz_liczbe("Podaj pojemność butelki w ml: ", float, 1)
@@ -75,6 +78,7 @@ def zarzadzaj_magazynem(zywic):
             storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
             print(f"Dodano żywicę '{nazwa}' do magazynu.")
             continue
+
         elif wybor == 2:
             if not zywic:
                 print("Brak żywic do zużycia.")
@@ -87,6 +91,7 @@ def zarzadzaj_magazynem(zywic):
                 storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
                 print("Zaktualizowano magazyn żywic.")
                 continue
+
         elif wybor == 3:
             if not zywic:
                 print("Brak żywic do aktualizacji.")
@@ -105,8 +110,24 @@ def zarzadzaj_magazynem(zywic):
             zywica['aktualny_stan_ml'] = round(nowy_stan_ml, 2)
             storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
             print(f"Zaktualizowano stan żywicy '{zywica['nazwa']}' do {nowy_stan_ml} ml.")
+
         elif wybor == 4:
+            if not zywic:
+                print("Brak żywic do usunięcia.")
+                continue
+            print("\nAktualny stan żywic:")
+            print(inventory.Podaj_dostępne_zywice(zywic))
+            index = pobierz_liczbe("Podaj numer żywicy do usunięcia: ", int, 1) - 1
+            if index < 0 or index >= len(zywic):
+                print("Nieprawidłowy numer żywicy.")
+                continue
+            zywica = zywic.pop(index)
+            storage.zapisz_dane(SCIEZKA_ZYWICE, zywic)
+            print(f"Usunięto żywicę '{zywica['nazwa']}' z magazynu.")
+
+        elif wybor == 5:
             break
+
         else:
             print("Nieprawidłowa opcja. Wybierz ponownie.")
     print("\nPowrót do menu głównego.")
@@ -114,7 +135,7 @@ def zarzadzaj_magazynem(zywic):
     
 
 def wyswietl_menu():
-    print("\nMenu:\n1. zarządzaj magazynem\n 2. Wycena projektu\n3. Generuj statystyki\n4. Zapisz dane\n5. Wczytaj dane\n6. Eksportuj ofertę do pliku tekstowego\n7. Wyjście")
+    print("\nMenu:\n1. zarządzaj magazynem\n2. Wycena projektu\n3. Generuj statystyki\n4. Zapisz dane\n5. Wczytaj dane\n6. Eksportuj ofertę do pliku tekstowego\n7. Wyjście")
 
 def obsluz_nowa_wycene(zywic, wyceny, config):
     """

@@ -60,10 +60,14 @@ def generuj_statystyki_wycen(lista_wycen):
         key=lambda wycena: wycena.get('cena_dla_klienta', 0),
         default=None
     )
-
-    return {
-        'liczba_projektow': liczba_projektow,
-        'laczny_przychod': round(laczny_przychod, 2),
-        'suma_potencjalnego_zysku': round(suma_potencjalnego_zysku, 2),
-        'najdrozsze_zlecenie': najdrozsze_zlecenie
-    }
+    print("\n" + "-"*30)
+    print("\nStatystyki zapisanych wycen:")
+    print(f"\nLiczba projektów: {liczba_projektow}")
+    print(f"Łączny przychód: {laczny_przychod:.2f} PLN")
+    print(f"Suma potencjalnego zysku: {suma_potencjalnego_zysku:.2f} PLN")
+    if najdrozsze_zlecenie:
+        print(f"Najdroższe zlecenie: {najdrozsze_zlecenie.get('nazwa_projektu', 'Brak nazwy')} - Cena: {najdrozsze_zlecenie.get('cena_dla_klienta', 0):.2f} PLN - Data: {najdrozsze_zlecenie.get('data', 'Brak daty')}")
+    else:
+        print("Brak zapisanych wycen.")
+    print("\n" + "-"*30)
+    return 0
