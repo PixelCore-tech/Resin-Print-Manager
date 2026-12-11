@@ -19,11 +19,11 @@ def zuzyj_zywice(lista_zywic, index, ilosc_ml):
     Zwraca krotkę: (czy_sukces: bool, komunikat: str).
     """
     if index < 0 or index >= len(lista_zywic):
-        return False, "Nieprawidłowy indeks żywicy."
+        return False, f"Nieprawidłowy indeks żywicy."
 
     zywica = lista_zywic[index]
     if ilosc_ml <= 0:
-        return False, "Ilość zużytej żywicy musi być większa od zera."
+        return False, f"Ilość zużytej żywicy musi być większa od zera."
 
     if ilosc_ml > zywica['aktualny_stan_ml']:
         return False, f"Brak wystarczającej ilości żywicy (dostępne: {zywica['aktualny_stan_ml']} ml)."
@@ -32,7 +32,7 @@ def zuzyj_zywice(lista_zywic, index, ilosc_ml):
     komunikat = f"Zużyto {ilosc_ml} ml żywicy '{zywica['nazwa']}'. Pozostało: {zywica['aktualny_stan_ml']} ml."
 
     if zywica['aktualny_stan_ml'] < 150:
-        komunikat += " UWAGA: Niski stan żywicy (poniżej 150 ml)!"
+        komunikat += f" UWAGA: Niski stan żywicy (poniżej 150 ml)!"
 
     return True, komunikat
 
@@ -41,7 +41,7 @@ def Podaj_dostępne_zywice(lista_zywic):
     Zwraca listę dostępnych żywic z ich aktualnym stanem.
     """
     if not lista_zywic:
-        return "Brak dostępnych żywic."
+        return f"Brak dostępnych żywic."
 
     wynik = "Dostępne żywice:\n"
     for index, zywica in enumerate(lista_zywic):

@@ -9,16 +9,30 @@ SCIEZKA_ZYWICE = "data/resins.json"
 SCIEZKA_WYCENY = "data/quotes.json"
 
 DOMYSLNY_CONFIG = {
-    "cena_kwh": 1.15,
+   "cena_kwh": 1.15,
+    "cena_wody_m3": 19.95,
+    "ilość_wody_na_wydruk_l": 5,
     "moc_zestawu_w": 160,
+
     "koszt_obrobki": 15.0,
-    "koszt_poziom_malowania_1": 25.0,
-    "koszt_poziom_malowania_2": 50.0,
-    "koszt_poziom_malowania_3": 90.0,
+    "koszt_farby_spray": 80.0,
+    "koszt_farby_50ml": 30,
+    "bazowa_stawka_malowania": 20.0,
+    "mnoznik_malowania_1": 1.0,
+    "mnoznik_malowania_2": 1.6,
+    "mnoznik_malowania_3": 2.4,
+    "mnoznik_malowania_4": 3.5,
+    "mnoznik_malowania_5": 5.0,
+
     "abonament_ai": 100.0,
     "szacowana_liczba_wydrukow": 5,
-    "narzut_eksploatacja": 15.0,
-    "marza_procent": 30.0
+
+    "marza_procent": 30.0,
+
+    "koszt_ipa_na_wydruk": 2.0,
+    "koszt_rekawiczki_i_papier": 2.4,
+    "koszt_folii_na_wydruk": 2.5,
+    "amortyzacja_drukarki_h": 0.30
 }
 
 def pobierz_liczbe(komunikat, typ=float, min_wartosc=0, domyslna=None):
@@ -54,6 +68,18 @@ def pobierz_tak_nie(komunikat):
             return False
         print("Wpisz 't' (tak) lub 'n' (nie).")
 
+def wybierz_kategorie_rozmiaru():
+    print("\nWybierz gabaryt modelu:")
+    print("1. Small  (małe figurki, piechota)")
+    print("2. Medium (większe figurki na stół, bohaterowie, potwory)")
+    print("3. Large  (pojazdy, mechy, duże makiety)")
+    kategorie = {1: "small", 2: "medium", 3: "large"}
+    while True:
+        wybor = pobierz_liczbe("Wybór (1-3): ", int, 1)
+        if wybor in kategorie:
+            return kategorie[wybor]
+        print("Wybierz liczbę od 1 do 3.")
+
 def zarzadzaj_magazynem(zywic):
     """
     Obsługuje dodawanie, aktualizowanie, usuwaniei zużywanie żwyic w magazynie. Zwraca zaktualizowaną listę żywic.
@@ -84,6 +110,9 @@ def zarzadzaj_magazynem(zywic):
                 print("Brak żywic do zużycia.")
                 continue
             index = pobierz_liczbe("Podaj numer żywicy do zużycia: ", int, 1) - 1
+            if index < 0 or index >= len(zywic):
+                print("Nieprawidłowy numer żywicy.")
+                continue
             ilosc_ml = pobierz_liczbe("Podaj ilość ml do zużycia: ", float, 0)
             sukces, komunikat = inventory.zuzyj_zywice(zywic, index, ilosc_ml)
             print(komunikat)
@@ -175,24 +204,28 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
     czy_malowany = pobierz_tak_nie("Czy model ma być malowany? (tak/nie): ")
     if czy_malowany:
         while True:
-            poziom_malowania = pobierz_liczbe("Jak bardzo detalicznie chcesz pomalować model (1-3)? ", int, 1)
-            if poziom_malowania in [1, 2, 3]:
+            poziom_malowania = pobierz_liczbe("\nJak bardzo detalicznie chcesz pomalować model w skali od 1 do 5? ", int, 1)
+            if poziom_malowania in [1, 2, 3, 4, 5]:
                 break
-            print("Nieprawidłowy poziom malowania. Wybierz 1, 2 lub 3.")
+            print("\nNieprawidłowy poziom malowania. Wybierz 1, 2, 3, 4 lub 5")
     else:
         poziom_malowania = 0
-    marza_procent = pobierz_liczbe("Podaj marże w procentach (domyślnie pobrana z config.json): ", float, 0, domyslna=config['marza_procent'])
+    kategoria_rozmiaru = wybierz_kategorie_rozmiaru()
+    marza_procent = pobierz_liczbe("Podaj marże w procentach: ", float, 0, domyslna=config['marza_procent'])
     koszt_zywicy = calculator.Oblicz_koszt_zywicy(ilosc_ml, wybrana_zywica['cena_butelki'], wybrana_zywica['pojemnosc_butelki_ml'])
     koszt_pradu = calculator.Oblicz_koszt_pradu(pobierz_czas_h, config['moc_zestawu_w'], config['cena_kwh'])    
-    koszt_robocizny = calculator.Oblicz_robocizne(czy_malowany, poziom_malowania, config['koszt_obrobki'], ilosc_ml, config)
+    koszt_wody = calculator.Oblicz_koszt_wody(config['ilość_wody_na_wydruk_l'], config['cena_wody_m3'])
+    koszt_robocizny = calculator.Oblicz_robocizne(czy_malowany, poziom_malowania, kategoria_rozmiaru, config)
     narzut_ai = calculator.Oblicz_narzut_ai(config)
-    wynik_koncowa = calculator.generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, config['narzut_eksploatacja'], marza_procent, config)
+    koszt_eksploatacji = calculator.Oblicz_koszt_eksploatacji(pobierz_czas_h, config)
+    wynik_koncowa = calculator.generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, koszt_eksploatacji, marza_procent, config, koszt_wody)
     print(f"\nWycena projektu '{nazwa_projektu}':")
     print(f"Koszt żywicy: {koszt_zywicy:.2f} zł")
     print(f"Koszt prądu: {koszt_pradu:.2f} zł")
+    print(f"Koszt wody: {koszt_wody:.2f} zł")
     print(f"Koszt robocizny: {koszt_robocizny:.2f} zł")
     print(f"Narzut AI: {narzut_ai:.2f} zł") 
-    print(f"Koszt eksploatacji: {config['narzut_eksploatacja']:.2f} zł")
+    print(f"Koszt eksploatacji: {koszt_eksploatacji:.2f} zł")
     print(f"Koszt własny: {wynik_koncowa['koszt_wlasny']:.2f} zł")
     print(f"Marża: {marza_procent:.2f}%")
     print(f"Cena dla klienta: {wynik_koncowa['cena_dla_klienta']:.2f} zł")
@@ -207,7 +240,7 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
             "koszt_pradu": round(koszt_pradu, 2),
             "koszt_robocizny": round(koszt_robocizny, 2),
             "narzut_ai": round(narzut_ai, 2),
-            "koszt_eksploatacja": config['narzut_eksploatacja'],
+            "koszt_eksploatacja": koszt_eksploatacji,
             "marza_procent": marza_procent,
             "koszt_wlasny": wynik_koncowa['koszt_wlasny'],
             "cena_dla_klienta": wynik_koncowa['cena_dla_klienta'],
