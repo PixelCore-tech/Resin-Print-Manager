@@ -8,16 +8,16 @@ Program został zaprojektowany z myślą o rzeczywistym procesie produkcyjnym dr
 
 ## Główne funkcjonalności
 
-* **Import parametrów z plików slicera (`.pm7m`):** automatyczna ekstrakcja objętości zużytej żywicy (ml), wagi wydruku (g), szacowanego czasu naświetlania, liczby warstw oraz oryginalnej nazwy modelu STL bezpośrednio z archiwum projektu (`print_info.json` i `lcd_function.json`), z możliwością ręcznego wprowadzenia danych.
-* **Zaawansowany kalkulator kosztów produkcji:**
-  * **Materiał:** precyzyjny koszt zużytej żywicy wyliczany na podstawie ceny i pojemności wybranej butelki z magazynu.
-  * **Energia elektryczna:** koszt poboru mocy drukarki oraz stacji myjąco-utwardzającej w czasie trwania wydruku.
-  * **Eksploatacja i amortyzacja:** rozbicie na materiały zużywalne (alkohol IPA, rękawiczki nitrylowe, ręczniki papierowe, folia ACF/FEP na kadź, woda do płukania) oraz godzinową amortyzację podzespołów mechanicznych (ekran LCD, oś Z).
-  * **Robocizna i malowanie (poziomy 1–5):** obróbka post-processingowa (usuwanie podpór, szlifowanie) oraz opcjonalne malowanie w 5-stopniowej skali trudności (od szybkiego podkładu/koloru w sprayu po zaawansowane malowanie pędzlem), skalowane według kategorii gabarytowej modelu (`Small`, `Medium`, `Large`).
-  * **Koszty pośrednie i marża:** amortyzacja subskrypcji narzędzi AI oraz konfigurowalny narzut marży.
-* **Magazyn żywic:** dodawanie nowych butelek, automatyczne odejmowanie zużytej żywicy po zatwierdzeniu wyceny, ręczne rozliczanie zużycia oraz korekta aktualnego stanu magazynowego z kontrolą pojemności.
-* **Historia wycen i statystyki:** zapisywanie historii projektów wraz z datą, podsumowanie łącznego przychodu, potencjalnego zysku oraz identyfikacja najbardziej dochodowego zlecenia.
-* **Trwałość danych i eksport ofert:** pełny zapis i odczyt stanu aplikacji w plikach `JSON` oraz generowanie czytelnych kart kalkulacyjnych / ofert dla klienta w formacie `.txt`.
+- **Import parametrów z plików slicera (`.pm7m`):** automatyczna ekstrakcja objętości zużytej żywicy (ml), wagi wydruku (g), szacowanego czasu naświetlania, liczby warstw oraz oryginalnej nazwy modelu STL bezpośrednio z archiwum projektu (`print_info.json` i `lcd_function.json`), z możliwością ręcznego wprowadzenia danych.
+- **Zaawansowany kalkulator kosztów produkcji:**
+  - **Materiał:** precyzyjny koszt zużytej żywicy wyliczany na podstawie ceny i pojemności wybranej butelki z magazynu.
+  - **Energia elektryczna:** koszt poboru mocy drukarki oraz stacji myjąco-utwardzającej w czasie trwania wydruku.
+  - **Eksploatacja i amortyzacja:** rozbicie na materiały zużywalne (alkohol IPA, rękawiczki nitrylowe, ręczniki papierowe, folia ACF/FEP na kadź, woda do płukania) oraz godzinową amortyzację podzespołów mechanicznych (ekran LCD, oś Z).
+  - **Robocizna i malowanie (poziomy 1–5):** obróbka post-processingowa (usuwanie podpór, szlifowanie) oraz opcjonalne malowanie w 5-stopniowej skali trudności (od szybkiego podkładu/koloru w sprayu po zaawansowane malowanie pędzlem), skalowane według kategorii gabarytowej modelu (`Small`, `Medium`, `Large`).
+  - **Koszty pośrednie i marża:** amortyzacja subskrypcji narzędzi AI oraz konfigurowalny narzut marży.
+- **Magazyn żywic:** dodawanie nowych butelek, automatyczne odejmowanie zużytej żywicy po zatwierdzeniu wyceny, ręczne rozliczanie zużycia oraz korekta aktualnego stanu magazynowego z kontrolą pojemności.
+- **Historia wycen i statystyki:** zapisywanie historii projektów wraz z datą, podsumowanie łącznego przychodu, potencjalnego zysku oraz identyfikacja najbardziej dochodowego zlecenia.
+- **Trwałość danych i eksport ofert:** pełny zapis i odczyt stanu aplikacji w plikach `JSON` oraz generowanie czytelnych kart kalkulacyjnych / ofert dla klienta w formacie `.txt`.
 
 ---
 
