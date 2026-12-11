@@ -9,7 +9,7 @@ SCIEZKA_ZYWICE = "data/resins.json"
 SCIEZKA_WYCENY = "data/quotes.json"
 
 DOMYSLNY_CONFIG = {
-   "cena_kwh": 1.15,
+    "cena_kwh": 1.15,
     "cena_wody_m3": 19.95,
     "ilość_wody_na_wydruk_l": 5,
     "moc_zestawu_w": 160,
@@ -18,7 +18,12 @@ DOMYSLNY_CONFIG = {
     "koszt_farby_spray": 80.0,
     "koszt_farby_50ml": 30,
     "bazowa_stawka_malowania": 20.0,
-    "mnoznik_malowania_1": 1.0,
+
+    "mnoznik_rozmiar_small": 1.3,
+    "mnoznik_rozmiar_medium": 1.8,
+    "mnoznik_rozmiar_large": 2.5,
+
+    "mnoznik_malowania_1": 1.2,
     "mnoznik_malowania_2": 1.6,
     "mnoznik_malowania_3": 2.4,
     "mnoznik_malowania_4": 3.5,
