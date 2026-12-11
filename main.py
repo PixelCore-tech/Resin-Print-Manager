@@ -9,21 +9,22 @@ SCIEZKA_ZYWICE = "data/resins.json"
 SCIEZKA_WYCENY = "data/quotes.json"
 
 DOMYSLNY_CONFIG = {
-    "cena_kwh": 1.15,
+     "cena_kwh": 1.15,
     "cena_wody_m3": 19.95,
     "ilość_wody_na_wydruk_l": 5,
     "moc_zestawu_w": 160,
 
-    "koszt_obrobki": 15.0,
-    "koszt_farby_spray": 80.0,
-    "koszt_farby_50ml": 30,
+    "cena_puszki_spray": 80.0,
+    "wydajnosc_spray_small": 23,
+    "cena_farbki_50ml": 30.0,
+    "wydajnosc_farbki_small": 12,
     "bazowa_stawka_malowania": 20.0,
 
-    "mnoznik_rozmiar_small": 1.3,
-    "mnoznik_rozmiar_medium": 1.8,
+    "mnoznik_rozmiar_small": 1.1,
+    "mnoznik_rozmiar_medium": 1.5,
     "mnoznik_rozmiar_large": 2.5,
 
-    "mnoznik_malowania_1": 1.2,
+    "mnoznik_malowania_1": 1.1,
     "mnoznik_malowania_2": 1.6,
     "mnoznik_malowania_3": 2.4,
     "mnoznik_malowania_4": 3.5,
@@ -223,14 +224,15 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
     koszt_robocizny = calculator.Oblicz_robocizne(czy_malowany, poziom_malowania, kategoria_rozmiaru, config)
     narzut_ai = calculator.Oblicz_narzut_ai(config)
     koszt_eksploatacji = calculator.Oblicz_koszt_eksploatacji(pobierz_czas_h, config)
-    wynik_koncowa = calculator.generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, koszt_eksploatacji, marza_procent, config, koszt_wody)
+    wynik_koncowa = calculator.generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny["koszt_robocizny"], narzut_ai, koszt_eksploatacji, marza_procent, config, koszt_wody, koszt_robocizny['koszt_farb'])
     print(f"\nWycena projektu '{nazwa_projektu}':")
     print(f"Koszt żywicy: {koszt_zywicy:.2f} zł")
     print(f"Koszt prądu: {koszt_pradu:.2f} zł")
     print(f"Koszt wody: {koszt_wody:.2f} zł")
-    print(f"Koszt robocizny: {koszt_robocizny:.2f} zł")
+    print(f"Koszt robocizny: {koszt_robocizny['koszt_robocizny']:.2f} zł")
     print(f"Narzut AI: {narzut_ai:.2f} zł") 
     print(f"Koszt eksploatacji: {koszt_eksploatacji:.2f} zł")
+    print(f"Koszt Farb: {koszt_robocizny['koszt_farb']:.2f} zł") 
     print(f"Koszt własny: {wynik_koncowa['koszt_wlasny']:.2f} zł")
     print(f"Marża: {marza_procent:.2f}%")
     print(f"Cena dla klienta: {wynik_koncowa['cena_dla_klienta']:.2f} zł")
@@ -243,7 +245,8 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
             "ilosc_ml": ilosc_ml,
             "koszt_zywicy": round(koszt_zywicy, 2),
             "koszt_pradu": round(koszt_pradu, 2),
-            "koszt_robocizny": round(koszt_robocizny, 2),
+            "koszt_robocizny": round(koszt_robocizny["koszt_robocizny"], 2),
+            "koszt_farb": round(koszt_robocizny["koszt_farb"], 2),
             "narzut_ai": round(narzut_ai, 2),
             "koszt_eksploatacja": koszt_eksploatacji,
             "marza_procent": marza_procent,

@@ -24,12 +24,9 @@ def Oblicz_koszt_eksploatacji(czas_druku_h, config):
 
 def Oblicz_robocizne(czy_malowanie, poziom_malowania, kategoria_rozmiaru, config):
     """
-    Oblicza całkowity koszt robocizny:
-    - obróbkę (usuwanie podpór + szlifowanie) skalowaną gabarytem modelu (X, Y, Z),
-    - opcjonalne malowanie (poziomy 1-5) uwzględniające koszt farby w sprayu,
-      trudność detali oraz gabaryt wydruku.
-
-    :param wymiary_mm: krotka (szerokosc_mm, glebokosc_mm, wysokosc_mm)
+    Oblicza koszt robocizny na podstawie wybranej kategorii gabarytowej ('small', 'medium', 'large'):
+    - obróbkę (usuwanie podpór + szlifowanie) skalowaną kategorią wielkości,
+    - opcjonalne malowanie (poziomy 1-5) uwzględniające koszt farby w sprayu i detaliczność.
     """
     klucz_rozmiaru = f"mnoznik_rozmiar_{kategoria_rozmiaru.lower()}"
     mnoznik_gabarytu = config.get(klucz_rozmiaru, 1.0)
@@ -43,18 +40,24 @@ def Oblicz_robocizne(czy_malowanie, poziom_malowania, kategoria_rozmiaru, config
         klucz_mnoznika = f"mnoznik_malowania_{poziom_malowania}"
         mnoznik_poziomu = config.get(klucz_mnoznika, 1.0)
 
-        koszt_farby_spray = config['koszt_farby_spray'] * mnoznik_gabarytu
-    
-        if poziom_malowania > 1:    
-            koszt_farby = config['koszt_farby_50ml'] * mnoznik_gabarytu 
-        else: 
-            koszt_farby = 0
+        baza_spray = config['cena_puszki_spray'] / config['wydajnosc_spray_small']
+        koszt_farby_spray = baza_spray * mnoznik_gabarytu
+
+        if poziom_malowania > 1:
+            baza_farbka = config['cena_farbki_50ml'] / config['wydajnosc_farbki_small']
+            koszt_farby = baza_farbka * mnoznik_gabarytu
+        else:
+            koszt_farby = 0.0
 
         baza_pracy = config['bazowa_stawka_malowania'] * mnoznik_gabarytu
         
         koszt_malowania = (koszt_farby_spray + koszt_farby + baza_pracy) * mnoznik_poziomu
 
-    return round(koszt_obrobki + koszt_malowania, 2)
+    return{
+        "koszt_robocizny": round(koszt_obrobki + koszt_malowania, 2),
+        "koszt_farb":  round(koszt_farby_spray + koszt_farby, 2)
+    }
+    
     
 
 def Oblicz_narzut_ai(config):
@@ -67,7 +70,7 @@ def Oblicz_narzut_ai(config):
         return 0
     return round(abonament_ai / szacowana_liczba_wydrukow, 2)
 
-def generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, koszt_eksploatacji, marza_procent, config, koszt_wody):
+def generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, koszt_eksploatacji, marza_procent, config, koszt_wody, koszt_farb):
     """
     Generuje końcową cenę dla klienta na podstawie kosztów i marży
     :param koszt_zywicy: float, koszt zużytej żywicy
@@ -79,8 +82,8 @@ def generuj_cene_koncowa(koszt_zywicy, koszt_pradu, koszt_robocizny, narzut_ai, 
     :param config: dict, konfiguracja zawierająca marżę
     :return: dict, zawierający koszt własny, cenę dla klienta i zysk
     """
-
-    koszt_wlasny = koszt_zywicy + koszt_pradu + narzut_ai + koszt_eksploatacji + koszt_wody
+    
+    koszt_wlasny = koszt_zywicy + koszt_pradu + narzut_ai + koszt_eksploatacji + koszt_wody + koszt_farb
     if marza_procent is None:
         marza_procent = config['marza_procent']
     cena_dla_klienta = (koszt_wlasny + koszt_robocizny) * (1 + marza_procent / 100)
