@@ -9,36 +9,32 @@ SCIEZKA_ZYWICE = "data/resins.json"
 SCIEZKA_WYCENY = "data/quotes.json"
 
 DOMYSLNY_CONFIG = {
-     "cena_kwh": 1.15,
+    "cena_kwh": 1.15,
     "cena_wody_m3": 19.95,
     "ilość_wody_na_wydruk_l": 5,
     "moc_zestawu_w": 160,
-
+    "koszt_obrobki": 15.0,
     "cena_puszki_spray": 80.0,
     "wydajnosc_spray_small": 23,
     "cena_farbki_50ml": 30.0,
     "wydajnosc_farbki_small": 12,
-    "bazowa_stawka_malowania": 20.0,
-
+    "bazowa_stawka_malowania": 5.0,
     "mnoznik_rozmiar_small": 1.1,
     "mnoznik_rozmiar_medium": 1.5,
     "mnoznik_rozmiar_large": 2.5,
-
+    "mnoznik_rozmiar_super_large": 4,
     "mnoznik_malowania_1": 1.1,
     "mnoznik_malowania_2": 1.6,
-    "mnoznik_malowania_3": 2.4,
-    "mnoznik_malowania_4": 3.5,
-    "mnoznik_malowania_5": 5.0,
-
+    "mnoznik_malowania_3": 2,
+    "mnoznik_malowania_4": 2.5,
+    "mnoznik_malowania_5": 3,
     "abonament_ai": 100.0,
     "szacowana_liczba_wydrukow": 5,
-
     "marza_procent": 30.0,
-
     "koszt_ipa_na_wydruk": 2.0,
     "koszt_rekawiczki_i_papier": 2.4,
     "koszt_folii_na_wydruk": 2.5,
-    "amortyzacja_drukarki_h": 0.30
+    "amortyzacja_drukarki_h": 0.3
 }
 
 def pobierz_liczbe(komunikat, typ=float, min_wartosc=0, domyslna=None):
@@ -78,13 +74,14 @@ def wybierz_kategorie_rozmiaru():
     print("\nWybierz gabaryt modelu:")
     print("1. Small  (małe figurki, piechota)")
     print("2. Medium (większe figurki na stół, bohaterowie, potwory)")
-    print("3. Large  (pojazdy, mechy, duże makiety)")
-    kategorie = {1: "small", 2: "medium", 3: "large"}
+    print("3. Large  (pojazdy, mechy, Figury dekoracyjne)")
+    print("4. Super Large (Objekty Dekoracyjne Używac tylko do ogromnych objektów)")
+    kategorie = {1: "small", 2: "medium", 3: "large", 4: "super_large"}
     while True:
-        wybor = pobierz_liczbe("Wybór (1-3): ", int, 1)
+        wybor = pobierz_liczbe("Wybór (1-4): ", int, 1)
         if wybor in kategorie:
             return kategorie[wybor]
-        print("Wybierz liczbę od 1 do 3.")
+        print("Wybierz liczbę od 1 do 4.")
 
 def zarzadzaj_magazynem(zywic):
     """
@@ -210,7 +207,13 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
     czy_malowany = pobierz_tak_nie("Czy model ma być malowany? (tak/nie): ")
     if czy_malowany:
         while True:
-            poziom_malowania = pobierz_liczbe("\nJak bardzo detalicznie chcesz pomalować model w skali od 1 do 5? ", int, 1)
+            print("\nWybierz poziom detaliczności malowania (1-5):")
+            print("1 - Podkład / kolor bazowy (cały model w 1 kolorze ze sprayu)")
+            print("2 - Podstawowy (kolor bazowy + 2-3 główne kolory, bez cieniowania)")
+            print("3 - Tabletop Standard (pełne malowanie wszystkich elementów, bez shade'ów)")
+            print("4 - Detaliczny (cieniowanie shade'ami, rozjaśnienia i drobne detale)")
+            print("5 - Supoer Detaliczny! (zaawansowane blendowanie, Dodanie efektów, pełny detal)")
+            poziom_malowania = pobierz_liczbe("Twój wybór (1-5): ", int, 1)
             if poziom_malowania in [1, 2, 3, 4, 5]:
                 break
             print("\nNieprawidłowy poziom malowania. Wybierz 1, 2, 3, 4 lub 5")
@@ -233,11 +236,13 @@ def obsluz_nowa_wycene(zywic, wyceny, config):
     print(f"Narzut AI: {narzut_ai:.2f} zł") 
     print(f"Koszt eksploatacji: {koszt_eksploatacji:.2f} zł")
     print(f"Koszt Farb: {koszt_robocizny['koszt_farb']:.2f} zł") 
-    print(f"Koszt własny: {wynik_koncowa['koszt_wlasny']:.2f} zł")
-    print(f"Marża: {marza_procent:.2f}%")
-    print(f"Cena dla klienta: {wynik_koncowa['cena_dla_klienta']:.2f} zł")
+    print(f"Marża: {marza_procent:.2f}%\n")
+    print(f"-"*50)
+    print(f"\nKoszty poniesione: {wynik_koncowa['koszt_wlasny']:.2f} zł")
     print(f"Potencjalny zysk: {wynik_koncowa['zysk']:.2f} zł")
-    if pobierz_tak_nie("\nCzy zapisać tę wycenę w historii (quotes.json)? (t/n): "):
+    print(f"Cena dla klienta: {wynik_koncowa['cena_dla_klienta']:.2f} zł\n")
+    print(f"-"*50)
+    if pobierz_tak_nie("\nCzy zapisać tę wycenę w historii? (t/n): "):
         rekord_wyceny = {
             "data": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "nazwa_projektu": nazwa_projektu,

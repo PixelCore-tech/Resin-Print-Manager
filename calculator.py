@@ -24,7 +24,7 @@ def Oblicz_koszt_eksploatacji(czas_druku_h, config):
 
 def Oblicz_robocizne(czy_malowanie, poziom_malowania, kategoria_rozmiaru, config):
     """
-    Oblicza koszt robocizny na podstawie wybranej kategorii gabarytowej ('small', 'medium', 'large'):
+    Oblicza koszt robocizny na podstawie wybranej kategorii gabarytowej ('small', 'medium', 'large', 'Super Large'):
     - obróbkę (usuwanie podpór + szlifowanie) skalowaną kategorią wielkości,
     - opcjonalne malowanie (poziomy 1-5) uwzględniające koszt farby w sprayu i detaliczność.
     """
@@ -36,6 +36,8 @@ def Oblicz_robocizne(czy_malowanie, poziom_malowania, kategoria_rozmiaru, config
 
     # 2. Malowanie (poziomy 1-5 + koszt farby w sprayu) zależne od wielkości i skali detali
     koszt_malowania = 0.0
+    koszt_farby = 0.0
+    koszt_farby_spray = 0.0
     if czy_malowanie and 1 <= poziom_malowania <= 5:
         klucz_mnoznika = f"mnoznik_malowania_{poziom_malowania}"
         mnoznik_poziomu = config.get(klucz_mnoznika, 1.0)
@@ -46,9 +48,7 @@ def Oblicz_robocizne(czy_malowanie, poziom_malowania, kategoria_rozmiaru, config
         if poziom_malowania > 1:
             baza_farbka = config['cena_farbki_50ml'] / config['wydajnosc_farbki_small']
             koszt_farby = baza_farbka * mnoznik_gabarytu
-        else:
-            koszt_farby = 0.0
-
+            
         baza_pracy = config['bazowa_stawka_malowania'] * mnoznik_gabarytu
         
         koszt_malowania = (koszt_farby_spray + koszt_farby + baza_pracy) * mnoznik_poziomu
